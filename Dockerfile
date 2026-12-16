@@ -7,5 +7,9 @@ FROM nousresearch/hermes-agent:stable
 COPY config.yaml /opt/data/config.yaml
 RUN chown 10000:10000 /opt/data/config.yaml && chmod 600 /opt/data/config.yaml
 
-# Foreground gateway; the image supervises it with s6.
-CMD ["gateway", "run"]
+# The gateway reads platform credentials from $HERMES_HOME/.env, so write that
+# file from the host's environment variables at boot, then start the gateway
+# through the image's own entrypoint (keeps s6 supervision intact).
+COPY start.sh /opt/start.sh
+RUN chmod 755 /opt/start.sh
+ENTRYPOINT ["/opt/start.sh"]
